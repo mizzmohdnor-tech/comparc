@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Kursus Computer Architecture</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div id="toast-container"></div>
+
+  <!-- HERO HEADER -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div class="hero-brand">
+          <span class="hero-logo">🖥️</span>
+          <div>
+            <div class="hero-title">Computer Architecture</div>
+            <div class="hero-sub">Sijil IT — Semester 1</div>
+          </div>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" title="Tukar tema">🌙</button>
+      </div>
+
+      <div class="hero-student">
+        <div class="hero-avatar">AF</div>
+        <div>
+          <div class="hero-student-name">Ahmad Farhan bin Azmi</div>
+          <div class="hero-student-meta">STM2024001 · IT1A · Pensyarah: Pn. Siti Norzahirah</div>
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-num" id="stat-done">0</span>
+          <span class="hero-stat-label">Topik Selesai</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num" id="stat-inprogress">0</span>
+          <span class="hero-stat-label">Dalam Progres</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num" id="stat-locked">0</span>
+          <span class="hero-stat-label">Belum Buka</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num" id="stat-quiz-avg">-</span>
+          <span class="hero-stat-label">Purata Quiz</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- PILL NAVIGATION -->
+  <nav class="pill-nav" id="pill-nav">
+    <div class="pill-nav-inner">
+      <button class="pill-item active" data-tab="tab-progress">
+        <span class="pill-icon">📊</span><span class="pill-label">Progress</span>
+      </button>
+      <button class="pill-item" data-tab="tab-topik">
+        <span class="pill-icon">📚</span><span class="pill-label">Topik</span>
+      </button>
+      <button class="pill-item" data-tab="tab-quiz">
+        <span class="pill-icon">📝</span><span class="pill-label">Quiz</span>
+      </button>
+      <button class="pill-item" data-tab="tab-skor">
+        <span class="pill-icon">🏆</span><span class="pill-label">Skor</span>
+      </button>
+      <button class="pill-item" data-tab="tab-glossary">
+        <span class="pill-icon">📖</span><span class="pill-label">Glossary</span>
+      </button>
+      <button class="pill-item" data-tab="tab-pengumuman">
+        <span class="pill-icon">🔔</span><span class="pill-label">Pengumuman</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- TAB: PROGRESS -->
+    <section class="tab-content active" id="tab-progress">
+      <div class="progress-section">
+        <div class="progress-label">
+          <span id="progress-text">0 / 8 Topik Selesai</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progress-bar"></div>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="progress-chart"></canvas>
+      </div>
+    </section>
+
+    <!-- TAB: TOPIK -->
+    <section class="tab-content" id="tab-topik">
+      <h2 class="section-title">Senarai Topik</h2>
+      <div id="topics-list"></div>
+    </section>
+
+    <!-- TAB: QUIZ -->
+    <section class="tab-content" id="tab-quiz">
+      <h2 class="section-title">Mini Quiz</h2>
+      <div id="quiz-container"></div>
+    </section>
+
+    <!-- TAB: SKOR -->
+    <section class="tab-content" id="tab-skor">
+      <h2 class="section-title">🏆 Papan Skor Peribadi</h2>
+      <div id="skor-container"></div>
+    </section>
+
+    <!-- TAB: GLOSSARY -->
+    <section class="tab-content" id="tab-glossary">
+      <div class="glossary-header">
+        <h2 class="section-title" style="margin-bottom:0;">📖 Glossary Istilah</h2>
+        <button class="btn-flashcard" id="btn-flashcard">🃏 Mod Flashcard</button>
+      </div>
+      <div class="glossary-search">
+        <input type="text" id="glossary-input" placeholder="Cari istilah..." />
+      </div>
+      <div id="glossary-alpha"></div>
+      <div id="glossary-list"></div>
+    </section>
+
+    <!-- FLASHCARD OVERLAY -->
+    <div id="flashcard-overlay" class="fc-overlay" style="display:none;">
+      <div class="fc-modal">
+        <!-- Progress bar -->
+        <div class="fc-progress-bar"><div class="fc-progress-fill" id="fc-progress-fill"></div></div>
+
+        <!-- Header -->
+        <div class="fc-header">
+          <span class="fc-counter" id="fc-counter">1 / 16</span>
+          <button class="fc-close" id="fc-close">× Keluar</button>
+        </div>
+
+        <!-- Card scene -->
+        <div class="fc-scene" id="fc-scene">
+          <div class="fc-card" id="fc-card">
+            <div class="fc-front">
+              <div class="fc-label">Istilah</div>
+              <div class="fc-term" id="fc-term">CPU</div>
+              <button class="fc-flip-btn" id="fc-flip-btn">🔄 Flip Kad</button>
+            </div>
+            <div class="fc-back">
+              <div class="fc-label">Definisi</div>
+              <div class="fc-term" id="fc-def">Central Processing Unit...</div>
+              <div class="fc-actions">
+                <button class="fc-btn fc-btn-no" id="fc-no">✗ Tidak Tahu</button>
+                <button class="fc-btn fc-btn-yes" id="fc-yes">✓ Tahu</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div class="fc-result" id="fc-result" style="display:none;">
+        <div class="fc-result-inner">
+          <div class="fc-result-emoji" id="fc-result-emoji">🎉</div>
+          <div class="fc-result-title">Sesi Selesai!</div>
+          <div class="fc-result-score" id="fc-result-score">12 / 16 Istilah Tahu</div>
+          <div class="fc-result-bar-wrap">
+            <div class="fc-result-bar" id="fc-result-bar"></div>
+          </div>
+          <div class="fc-result-pct" id="fc-result-pct">75%</div>
+          <div class="fc-result-btns">
+            <button class="fc-btn fc-btn-no" id="fc-retry">🔄 Ulang Yang Salah</button>
+            <button class="fc-btn fc-btn-yes" id="fc-done">✓ Selesai</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: PENGUMUMAN -->
+    <section class="tab-content" id="tab-pengumuman">
+      <h2 class="section-title">🔔 Pengumuman & Tugasan</h2>
+      <div id="pengumuman-list"></div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
